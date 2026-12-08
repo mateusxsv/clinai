@@ -12,7 +12,10 @@ function limitarTexto(valor, tamanho) {
 
 async function gerarAnalisePreTriagem(entrada) {
   const { GoogleGenAI } = await import("@google/genai");
-  const cliente = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const cliente = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY,
+    apiVersion: "v1beta",
+  });
   const propriedadesEspecialidade = {
     type: "string",
     description: "Especialidade sugerida; deve ser uma das opções fornecidas ou vazia.",

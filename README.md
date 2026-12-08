@@ -43,7 +43,7 @@ Resposta esperada:
 
 O endpoint autenticado `POST /api/ai/pre-triagem` recebe o relato e o histórico
 necessários para sugerir uma especialidade e orientar o próximo passo. Quando o
-paciente grava áudio e autoriza o envio, o backend encaminha esse áudio ao
+paciente inclui um áudio no relato, o backend encaminha esse áudio ao
 Gemini Interactions API. A requisição usa `store: false`; a rota não persiste o
 áudio nem o resultado.
 
