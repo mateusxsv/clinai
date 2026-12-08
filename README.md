@@ -38,14 +38,18 @@ Resposta esperada:
 {
   "mensagem": "API do ClinAi funcionando!"
 }
+```
 
 ## Análise de pré-triagem com Gemini
 
 O endpoint autenticado `POST /api/ai/pre-triagem` recebe o relato e o histórico
 necessários para sugerir uma especialidade e orientar o próximo passo. Quando o
-paciente inclui um áudio no relato, o backend encaminha esse áudio ao
-Gemini Interactions API. A requisição usa `store: false`; a rota não persiste o
-áudio nem o resultado.
+paciente grava um relato, o navegador transmite o áudio em tempo real para
+`/ws/ai/transcricao`. O backend encaminha os blocos ao modelo
+`gemini-3.5-transcribe-live` (ou `GEMINI_TRANSCRIPTION_MODEL`) e devolve a
+transcrição ao navegador. A análise de pré-triagem recebe somente texto — relato,
+transcrição, respostas e histórico — e usa `store: false`. O ClinAi não persiste
+o áudio bruto.
 
 Configure `GEMINI_API_KEY` no ambiente do backend. `GEMINI_MODEL` é opcional e
 usa `gemini-3.8-flash` por padrão. Mantenha a chave apenas no servidor, nunca em
@@ -53,11 +57,14 @@ uma variável `VITE_*`. A análise apoia a pré-triagem, recomenda especialidade
 urgência, não dá nomes de doenças nem faz diagnóstico, e não substitui a
 avaliação de um profissional de saúde.
 
+O WebSocket aceita por padrão o domínio de produção e os endereços locais do
+ClinAi. Para autorizar outros domínios, configure `CLINAI_ALLOWED_ORIGINS` com
+origens separadas por vírgula, sem caminhos.
+
 Antes de usar com dados reais de pacientes, confirme os termos de tratamento de
 dados do projeto Google e as obrigações de privacidade aplicáveis. A modalidade
 gratuita do Gemini pode usar entradas para melhorar os produtos do Google; não
 envie dados reais por ela sem essa revisão.
-```
 
 ---
 
@@ -1006,3 +1013,4 @@ Médico acessa resumo do paciente
 # Desenvolvido para
 
 Projeto acadêmico **ClinAi**, desenvolvido como uma aplicação Full Stack para auxiliar o processo de pré-triagem, organização de atendimentos e agendamento entre pacientes e profissionais da saúde.
+

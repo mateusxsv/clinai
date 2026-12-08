@@ -1,15 +1,5 @@
 const { gerarAnalisePreTriagem } = require("../servico/geminiPreTriagem");
 
-const tamanhoMaximoAudio = 4 * 1024 * 1024;
-const tiposAudioPermitidos = new Set([
-  "audio/webm",
-  "audio/ogg",
-  "audio/m4a",
-  "audio/mpeg",
-  "audio/aac",
-  "audio/wav",
-]);
-
 function limitarTexto(valor, tamanho = 1000) {
   return typeof valor === "string" ? valor.trim().slice(0, tamanho) : "";
 }
@@ -26,35 +16,6 @@ function prepararHistorico(value) {
   };
 }
 
-function prepararAudio(value) {
-  if (value === undefined || value === null) return undefined;
-  if (!value || typeof value !== "object") {
-    const error = new Error("Áudio inválido");
-    error.status = 400;
-    throw error;
-  }
-  const mimeType = limitarTexto(value.mimeType, 40).toLowerCase();
-  const data = typeof value.data === "string" ? value.data : "";
-  const tamanhoBase64Maximo = Math.ceil(tamanhoMaximoAudio / 3) * 4;
-  if (
-    !tiposAudioPermitidos.has(mimeType) ||
-    !data ||
-    data.length > tamanhoBase64Maximo ||
-    !/^[A-Za-z0-9+/]+={0,2}$/.test(data)
-  ) {
-    const error = new Error("Formato ou tamanho de áudio inválido");
-    error.status = 400;
-    throw error;
-  }
-  const buffer = Buffer.from(data, "base64");
-  if (!buffer.length || buffer.length > tamanhoMaximoAudio) {
-    const error = new Error("O áudio deve ter até 4 MB");
-    error.status = 400;
-    throw error;
-  }
-  return { mimeType, data };
-}
-
 async function analisarPreTriagem(req, res) {
   if (!process.env.GEMINI_API_KEY) {
     return res.status(503).json({
@@ -69,9 +30,9 @@ async function analisarPreTriagem(req, res) {
   }
 
   try {
-    const audio = prepararAudio(body.audio);
     const complaint = limitarTexto(report.complaint, 3000);
-    if (!complaint && !audio) {
+    const audioTranscript = limitarTexto(report.audioTranscript, 2000);
+    if (!complaint && !audioTranscript) {
       return res.status(400).json({
         mensagem: "Escreva ou grave um relato para continuar.",
       });
@@ -97,7 +58,7 @@ async function analisarPreTriagem(req, res) {
       report: {
         complaint,
         symptoms: sintomas,
-        audioTranscript: limitarTexto(report.audioTranscript, 2000),
+        audioTranscript,
         onset: limitarTexto(report.onset, 300),
         location: limitarTexto(report.location, 300),
         evolution: limitarTexto(report.evolution, 100),
@@ -110,7 +71,6 @@ async function analisarPreTriagem(req, res) {
       },
       health: prepararHistorico(body.health),
       specialties: especialidades,
-      audio,
     };
 
     const resultado = await gerarAnalisePreTriagem(entrada);
@@ -119,10 +79,16 @@ async function analisarPreTriagem(req, res) {
     if (error.status === 400) {
       return res.status(400).json({ mensagem: error.message });
     }
+    console.error("Falha na análise de pré-triagem:", {
+      name: error?.name,
+      status: error?.status,
+      code: error?.code,
+    });
     return res.status(502).json({
-      mensagem: "Não foi possível analisar o relato agora. Tente novamente ou continue sem IA.",
+      mensagem: "A análise demorou ou falhou. Suas respostas foram mantidas; tente novamente em instantes.",
     });
   }
 }
 
 module.exports = { analisarPreTriagem };
+

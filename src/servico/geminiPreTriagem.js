@@ -15,6 +15,10 @@ async function gerarAnalisePreTriagem(entrada) {
   const cliente = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
     apiVersion: "v1beta",
+    httpOptions: {
+      timeout: 90000,
+      retryOptions: { attempts: 1 },
+    },
   });
   const propriedadesEspecialidade = {
     type: "string",
@@ -25,7 +29,6 @@ async function gerarAnalisePreTriagem(entrada) {
     type: "object",
     properties: {
       summary: { type: "string" },
-      transcription: { type: "string" },
       specialty: propriedadesEspecialidade,
       urgency: {
         type: "string",
@@ -34,22 +37,13 @@ async function gerarAnalisePreTriagem(entrada) {
       callAmbulance: { type: "boolean" },
       reason: { type: "string" },
     },
-    required: ["summary", "transcription", "specialty", "urgency", "callAmbulance", "reason"],
+    required: ["summary", "specialty", "urgency", "callAmbulance", "reason"],
   };
-  const { audio, ...dadosRelato } = entrada;
-  const prompt = `Organize esta pré-triagem e sugira o próximo passo. Se houver áudio novo, transcreva-o em português no campo transcription, sem completar trechos inaudíveis. Se não houver áudio novo e audioTranscript estiver preenchido, preserve esse texto no campo transcription. Se nenhum dos dois estiver presente, use transcription vazio.\n\nDados fornecidos:\n${JSON.stringify(dadosRelato)}`;
-  const input = [{ type: "text", text: prompt }];
-  if (audio) {
-    input.push({
-      type: "audio",
-      data: audio.data,
-      mime_type: audio.mimeType,
-    });
-  }
+  const prompt = `Organize esta pré-triagem usando somente as informações textuais fornecidas. O campo audioTranscript contém a fala reconhecida e deve ser tratado como relato do paciente. Sugira o próximo passo, sem inventar informações.\n\nDados fornecidos:\n${JSON.stringify(entrada)}`;
 
   const resposta = await cliente.interactions.create({
     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-    input,
+    input: [{ type: "text", text: prompt }],
     system_instruction: orientacaoSistema,
     response_format: {
       type: "text",
@@ -72,9 +66,7 @@ async function gerarAnalisePreTriagem(entrada) {
   const callAmbulance = valor.callAmbulance === true;
   if (callAmbulance) urgency = "emergency";
   const specialty = limitarTexto(valor.specialty, 80);
-  const transcription = audio
-    ? limitarTexto(valor.transcription, 2000)
-    : limitarTexto(dadosRelato.report.audioTranscript, 2000);
+  const transcription = limitarTexto(entrada.report.audioTranscript, 2000);
   return {
     summary: limitarTexto(valor.summary, 500),
     transcription,
@@ -88,3 +80,4 @@ async function gerarAnalisePreTriagem(entrada) {
 }
 
 module.exports = { gerarAnalisePreTriagem };
+

@@ -20,7 +20,7 @@ app.use(cors({
 }));
 
 app.use(cookieParser());
-app.use("/api/ai", express.json({ limit: "6mb" }), aiRouter);
+app.use("/api/ai", express.json({ limit: "100kb" }), aiRouter);
 app.use(express.json());
 
 
@@ -43,3 +43,4 @@ app.get("/", (req, res) => {
 });
 
 module.exports = app;
+

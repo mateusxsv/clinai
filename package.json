@@ -22,7 +22,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.6.0",
     "mongoose": "^9.10.1",
-    "nodemon": "^1.14.10"
+    "nodemon": "^1.14.10",
+    "ws": "^8.21.0"
   },
   "repository": {
     "type": "git",
@@ -33,3 +34,4 @@
   },
   "homepage": "https://github.com/mateusxsv/clinai#readme"
 }
+
