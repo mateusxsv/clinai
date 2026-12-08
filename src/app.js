@@ -7,6 +7,7 @@ const medicoRouter = require("./router/medicoRouter");
 const preTriagemRouter = require("./router/preTriagemRouter");
 const consultaRouter = require("./router/consultaRouter");
 const disponibilidadeRouter = require("./router/disponibilidadeRouter");
+const aiRouter = require("./router/aiRouter");
 
 const authRouter = require("./router/authRouter");
 const usuarioRouter = require("./router/usuarioRouter");
@@ -18,8 +19,9 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(express.json());
 app.use(cookieParser());
+app.use("/api/ai", express.json({ limit: "6mb" }), aiRouter);
+app.use(express.json());
 
 
 // Rotas principais da API

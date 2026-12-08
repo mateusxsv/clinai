@@ -45,6 +45,8 @@ const consultaSchema = new mongoose.Schema({
 
   relato: {
     queixa: String,
+    sintomas: [String],
+    transcricaoAudio: String,
     inicio: String,
     local: String,
     evolucao: String,

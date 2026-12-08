@@ -1,7 +1,7 @@
 {
   "name": "clinai",
   "version": "1.0.0",
-  "description": "sou c\u00f3digo",
+  "description": "sou código",
   "main": "index.js",
   "scripts": {
     "test": "node --test",
@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

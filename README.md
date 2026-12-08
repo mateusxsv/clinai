@@ -38,6 +38,25 @@ Resposta esperada:
 {
   "mensagem": "API do ClinAi funcionando!"
 }
+
+## Análise de pré-triagem com Gemini
+
+O endpoint autenticado `POST /api/ai/pre-triagem` recebe o relato e o histórico
+necessários para sugerir uma especialidade e orientar o próximo passo. Quando o
+paciente grava áudio e autoriza o envio, o backend encaminha esse áudio ao
+Gemini Interactions API. A requisição usa `store: false`; a rota não persiste o
+áudio nem o resultado.
+
+Configure `GEMINI_API_KEY` no ambiente do backend. `GEMINI_MODEL` é opcional e
+usa `gemini-3.8-flash` por padrão. Mantenha a chave apenas no servidor, nunca em
+uma variável `VITE_*`. A análise apoia a pré-triagem, recomenda especialidade e
+urgência, não dá nomes de doenças nem faz diagnóstico, e não substitui a
+avaliação de um profissional de saúde.
+
+Antes de usar com dados reais de pacientes, confirme os termos de tratamento de
+dados do projeto Google e as obrigações de privacidade aplicáveis. A modalidade
+gratuita do Gemini pode usar entradas para melhorar os produtos do Google; não
+envie dados reais por ela sem essa revisão.
 ```
 
 ---

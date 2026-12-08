@@ -39,6 +39,12 @@ function formatarConsulta(consulta) {
       ? {
           complaint: consulta.relato.queixa || "",
 
+          symptoms: consulta.relato.sintomas || [],
+
+          audioTranscript: consulta.relato.transcricaoAudio || "",
+
+          painProvided: typeof consulta.relato.dor === "number",
+
           onset: consulta.relato.inicio || "",
 
           location: consulta.relato.local || "",
@@ -128,13 +134,17 @@ async function criarConsulta(req, res) {
         ? {
             queixa: report.complaint || "",
 
+            sintomas: Array.isArray(report.symptoms) ? report.symptoms : [],
+
+            transcricaoAudio: report.audioTranscript || "",
+
             inicio: report.onset || "",
 
             local: report.location || "",
 
             evolucao: report.evolution || "",
 
-            dor: report.pain || 0,
+            dor: report.painProvided === true ? report.pain : undefined,
 
             outros: report.other || "",
 
