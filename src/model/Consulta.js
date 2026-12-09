@@ -54,6 +54,17 @@ const consultaSchema = new mongoose.Schema({
     outros: String,
     medicamento: String,
     gravidez: String,
+    avaliacaoPreTriagem: {
+      resumo: String,
+      transcricao: String,
+      especialidade: String,
+      urgencia: {
+        type: String,
+        enum: ["emergency", "same_day", "routine", "uncertain"],
+      },
+      chamarAmbulancia: Boolean,
+      motivo: String,
+    },
   },
 
   status: {

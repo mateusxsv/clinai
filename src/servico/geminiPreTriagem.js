@@ -4,7 +4,7 @@ Avalie apenas o próximo passo sugerido. Use "emergency" para sinais de risco im
 
 Marque callAmbulance=true somente quando o relato indicar possível risco imediato que torne apropriado chamar o serviço de emergência (por exemplo: falta de ar intensa, dor forte e súbita no peito, perda de consciência, sinais súbitos de AVC, convulsão ativa, intoxicação grave ou trauma grave). Se callAmbulance=true, urgency também deve ser "emergency". Não diga ao paciente que a IA está enviando uma ambulância: apenas recomende ligar 192.
 
-Escreva um resumo factual, sem especular uma doença. Dê uma justificativa breve com base nos sintomas relatados. Para specialty, escolha exatamente uma das especialidades recebidas; se a lista estiver vazia, sugira "Clínica geral" quando apropriado ou deixe vazio se não puder sugerir. Não invente outras especialidades.`;
+Escreva um resumo factual, sem especular uma doença. Dê uma justificativa breve com base nos sintomas relatados. Para specialty, escolha exatamente uma das especialidades recebidas. Se nenhuma especialidade estiver cadastrada, deixe o campo vazio para que o paciente possa buscar entre todos os profissionais. Não invente outras especialidades.`;
 
 function limitarTexto(valor, tamanho) {
   return typeof valor === "string" ? valor.trim().slice(0, tamanho) : "";
@@ -43,7 +43,7 @@ async function gerarAnalisePreTriagem(entrada) {
 
   const resposta = await cliente.interactions.create({
     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-    input: [{ type: "text", text: prompt }],
+    input: prompt,
     system_instruction: orientacaoSistema,
     response_format: {
       type: "text",
@@ -70,9 +70,7 @@ async function gerarAnalisePreTriagem(entrada) {
   return {
     summary: limitarTexto(valor.summary, 500),
     transcription,
-    specialty: entrada.specialties.length && !entrada.specialties.includes(specialty)
-      ? ""
-      : specialty,
+    specialty: entrada.specialties.includes(specialty) ? specialty : "",
     urgency,
     callAmbulance,
     reason: limitarTexto(valor.reason, 300),
@@ -80,4 +78,3 @@ async function gerarAnalisePreTriagem(entrada) {
 }
 
 module.exports = { gerarAnalisePreTriagem };
-

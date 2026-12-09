@@ -1,4 +1,5 @@
 const { gerarAnalisePreTriagem } = require("../servico/geminiPreTriagem");
+const Medico = require("../model/Medico");
 
 function limitarTexto(valor, tamanho = 1000) {
   return typeof valor === "string" ? valor.trim().slice(0, tamanho) : "";
@@ -32,27 +33,36 @@ async function analisarPreTriagem(req, res) {
   try {
     const complaint = limitarTexto(report.complaint, 3000);
     const audioTranscript = limitarTexto(report.audioTranscript, 2000);
-    if (!complaint && !audioTranscript) {
-      return res.status(400).json({
-        mensagem: "Escreva ou grave um relato para continuar.",
-      });
-    }
-
     const sintomas = Array.isArray(report.symptoms)
       ? report.symptoms
           .filter((item) => typeof item === "string")
           .slice(0, 12)
           .map((item) => limitarTexto(item, 100))
+          .filter(Boolean)
       : [];
-    const especialidades = Array.isArray(body.specialties)
-      ? [...new Set(
-          body.specialties
-            .filter((item) => typeof item === "string")
-            .slice(0, 40)
-            .map((item) => limitarTexto(item, 80))
-            .filter(Boolean),
-        )]
-      : [];
+    if (!complaint && !audioTranscript && !sintomas.length) {
+      return res.status(400).json({
+        mensagem: "Selecione ao menos um sintoma ou escreva seu relato para continuar.",
+      });
+    }
+    let especialidadesDoBanco;
+    try {
+      especialidadesDoBanco = await Medico.distinct("especialidade");
+    } catch (error) {
+      console.error("Falha ao carregar especialidades para pré-triagem:", {
+        name: error?.name,
+        code: error?.code,
+      });
+      return res.status(503).json({
+        mensagem: "Não foi possível carregar as especialidades cadastradas agora. Tente novamente.",
+      });
+    }
+    const especialidades = [...new Set(
+      especialidadesDoBanco
+        .filter((item) => typeof item === "string")
+        .map((item) => limitarTexto(item, 80))
+        .filter(Boolean),
+    )].slice(0, 80);
 
     const entrada = {
       report: {
@@ -84,11 +94,20 @@ async function analisarPreTriagem(req, res) {
       status: error?.status,
       code: error?.code,
     });
+    const status = Number(error?.status ?? error?.code);
+    const mensagem = status === 429
+      ? "O limite de uso do Gemini foi atingido. Confira a cota da chave e tente novamente mais tarde."
+      : status === 401 || status === 403
+        ? "O Gemini recusou a chave configurada no Render. Confira a GEMINI_API_KEY e o acesso ao modelo."
+        : status === 404
+          ? "O modelo Gemini configurado não foi encontrado. Confira a variável GEMINI_MODEL no Render."
+          : status === 400
+            ? "O Gemini recusou o formato da solicitação. Confira a configuração do modelo no Render."
+            : "Não foi possível obter uma análise do Gemini agora. Tente novamente.";
     return res.status(502).json({
-      mensagem: "A análise demorou ou falhou. Suas respostas foram mantidas; tente novamente em instantes.",
+      mensagem,
     });
   }
 }
 
 module.exports = { analisarPreTriagem };
-

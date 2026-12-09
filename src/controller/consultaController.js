@@ -9,6 +9,20 @@ const {
 const Consulta = require("../model/Consulta");
 const Usuario = require("../model/Usuario");
 
+const urgenciasPreTriagem = new Set(["emergency", "same_day", "routine", "uncertain"]);
+
+function prepararAvaliacaoPreTriagem(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return {
+    summary: typeof value.summary === "string" ? value.summary.trim().slice(0, 500) : "",
+    transcription: typeof value.transcription === "string" ? value.transcription.trim().slice(0, 2000) : "",
+    specialty: typeof value.specialty === "string" ? value.specialty.trim().slice(0, 80) : "",
+    urgency: urgenciasPreTriagem.has(value.urgency) ? value.urgency : "uncertain",
+    callAmbulance: value.callAmbulance === true,
+    reason: typeof value.reason === "string" ? value.reason.trim().slice(0, 300) : "",
+  };
+}
+
 function formatarConsulta(consulta) {
   return {
     id: consulta._id,
@@ -58,6 +72,17 @@ function formatarConsulta(consulta) {
           medication: consulta.relato.medicamento || "",
 
           pregnancy: consulta.relato.gravidez || "",
+
+          triageAssessment: consulta.relato.avaliacaoPreTriagem
+            ? {
+                summary: consulta.relato.avaliacaoPreTriagem.resumo || "",
+                transcription: consulta.relato.avaliacaoPreTriagem.transcricao || "",
+                specialty: consulta.relato.avaliacaoPreTriagem.especialidade || "",
+                urgency: consulta.relato.avaliacaoPreTriagem.urgencia || "uncertain",
+                callAmbulance: consulta.relato.avaliacaoPreTriagem.chamarAmbulancia === true,
+                reason: consulta.relato.avaliacaoPreTriagem.motivo || "",
+              }
+            : undefined,
         }
       : undefined,
 
@@ -76,6 +101,7 @@ async function criarConsulta(req, res) {
     }
 
     const { doctorId, date, time, plan, health, report } = req.body;
+    const avaliacaoPreTriagem = prepararAvaliacaoPreTriagem(report?.triageAssessment);
 
     if (!idValido(doctorId) || !futuro(date, time))
       return res
@@ -151,6 +177,17 @@ async function criarConsulta(req, res) {
             medicamento: report.medication || "",
 
             gravidez: report.pregnancy || "",
+
+            avaliacaoPreTriagem: avaliacaoPreTriagem
+              ? {
+                  resumo: avaliacaoPreTriagem.summary,
+                  transcricao: avaliacaoPreTriagem.transcription,
+                  especialidade: avaliacaoPreTriagem.specialty,
+                  urgencia: avaliacaoPreTriagem.urgency,
+                  chamarAmbulancia: avaliacaoPreTriagem.callAmbulance,
+                  motivo: avaliacaoPreTriagem.reason,
+                }
+              : undefined,
           }
         : undefined,
     });
