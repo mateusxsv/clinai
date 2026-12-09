@@ -42,7 +42,7 @@ async function gerarAnalisePreTriagem(entrada) {
   const prompt = `Organize esta pré-triagem usando somente as informações textuais fornecidas. O campo audioTranscript contém a fala reconhecida e deve ser tratado como relato do paciente. Sugira o próximo passo, sem inventar informações.\n\nDados fornecidos:\n${JSON.stringify(entrada)}`;
 
   const resposta = await cliente.interactions.create({
-    model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     input: prompt,
     system_instruction: orientacaoSistema,
     response_format: {

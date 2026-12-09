@@ -52,7 +52,7 @@ transcrição, respostas e histórico — e usa `store: false`. O ClinAi não pe
 o áudio bruto.
 
 Configure `GEMINI_API_KEY` no ambiente do backend. `GEMINI_MODEL` é opcional e
-usa `gemini-3.8-flash` por padrão. Mantenha a chave apenas no servidor, nunca em
+usa `gemini-3.5-flash-lite` por padrão. Mantenha a chave apenas no servidor, nunca em
 uma variável `VITE_*`. A análise apoia a pré-triagem, recomenda especialidade e
 urgência, não dá nomes de doenças nem faz diagnóstico, e não substitui a
 avaliação de um profissional de saúde.
@@ -1013,4 +1013,3 @@ Médico acessa resumo do paciente
 # Desenvolvido para
 
 Projeto acadêmico **ClinAi**, desenvolvido como uma aplicação Full Stack para auxiliar o processo de pré-triagem, organização de atendimentos e agendamento entre pacientes e profissionais da saúde.
-
